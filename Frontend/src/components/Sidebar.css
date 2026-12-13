@@ -1,125 +1,122 @@
-.sidebar {
-    background-color: #171717;
-    color: #b4b4b4;
-    height: 100vh;
-    width: 350px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+/* Sets the sidebar width when it is collapsed on larger screens */
+.sidebar-drawer {
+    width: 60px;
     flex-shrink: 0;
-    transition: width 0.2s ease;
+    background-color: #000000;
 }
 
-.sidebar--closed {
-    width: 64px;
-    justify-content: flex-start;
+/* Expands the desktop sidebar to show chat history and account details */
+.sidebar-drawer--open {
+    width: 270px;
 }
 
-.sidebar-header {
+/* Lets the mobile sidebar open over the chat without using space in the page layout */
+.sidebar-drawer--mobile {
+    width: 0;
+}
+
+/* Styles the actual MUI drawer panel with the dark theme and a smooth width change */
+.sidebar-drawer .MuiDrawer-paper {
+    width: 60px;
+    height: 100dvh;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid #333;
+    background-color: #000000;
+    color: #ffffff;
+    transition: width 0.3s ease;
+}
+
+/* Makes the desktop panel wide whenever the sidebar is open */
+.sidebar-drawer--open .MuiDrawer-paper {
+    width: 270px;
+}
+
+/* Keeps the mobile panel at its full size and above the chat content */
+.sidebar-drawer--mobile .MuiDrawer-paper {
+    width: 270px;
+    position: fixed;
+}
+
+/* Arranges the sidebar sections from top to bottom with consistent inner spacing */
+.sidebar-drawer-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.75rem 0.5rem;
+}
+
+/* Positions the logo and the sidebar toggle in the header */
+.sidebar-drawer-header {
     display: flex;
     align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+}
+.sidebar-drawer-header--open {
     justify-content: space-between;
 }
-
-.logo {
-    height: 25px;
-    width: 25px;
-    background-color: transparent;
-    border-radius: 50%;
-    object-fit: cover;
-    margin: 15px 0px 15px 12px;
+.sidebar-drawer-logo {  /* logo styling */
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
 }
 
-.sidebar button {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    margin: 0px 8px 5px 8px;
-    padding: 10px 6px;
-    background-color: transparent;
-    border-radius: 10px;
-    border: solid 0.5px rgba(255, 255, 255, 0.5);
-    /* border: none; */
-    font-size: 0.95rem;
-    width: 94%;
+/* Keeps the toggle icon visible against the dark background */
+.sidebar-drawer-toggle.MuiIconButton-root {
+    color: whitesmoke;
 }
 
-.sidebar button span {
-    margin: 0px 6px;
-}
-
-.sidebar button:hover {
-    background-color: rgba(180, 180, 180, 0.05);
-}
-
-.sidebar-toggle {
-    width: 36px !important;
-    height: 36px;
+/* Styles the New Chat button for both the expanded and collapsed sidebar */
+.sidebar-new-chat.MuiButton-root {
+    min-width: 0;
     justify-content: center;
-    padding: 0 !important;
-    margin: 0 10px 0 0 !important;
-    border: none !important;
+    padding: 0.6rem 0;
+    border-radius: 0.5rem;
+    text-transform: none;
 }
-
-.sidebar-toggle span {
-    margin: 0;
-}
-
-.sidebar--closed .sidebar-header {
-    justify-content: center;
-}
-
-.sidebar--closed .sidebar-toggle {
-    margin: 10px 0 !important;
-}
-
-.new-chat-button {
+.sidebar-new-chat--open.MuiButton-root {
     justify-content: flex-start;
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
 }
-
-.sidebar--closed .new-chat-button {
-    width: 40px;
-    height: 40px;
-    justify-content: center;
-    padding: 0;
-    margin: 0 auto;
-    border: none;
-}
-
-.sidebar--closed .new-chat-button span {
-    margin: 0;
-}
-
-.sign {
-    padding: 15px 0 15px 0px;
-    margin: 10px;
-    border-top: solid 0.25px rgba(255, 255, 255, 0.5);
-    font-size: 0.95rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    user-select: none;
-}
-
-.sign span {
-    background-color: #339cff;
-    height: 30px;
-    width: 30px;
-    margin-right: 0.5rem;
-    font-size: 0.95rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.sidebar--closed .sign {
-    border-top: none;
-    padding: 0;
-    margin: auto auto 15px;
-}
-
-.sidebar--closed .sign span {
+.sidebar-new-chat .MuiButton-startIcon {
     margin-right: 0;
+    margin-left: 0;
+}
+.sidebar-new-chat--open .MuiButton-startIcon {
+    margin-right: 0.5rem;
+}
+
+/* Lets the chat history use the remaining sidebar height without overflowing */
+.sidebar-chat-history {
+    flex: 1 1 0;
+    min-height: 0;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+}
+
+/* Anchors the user details at the bottom of the sidebar */
+.sidebar-profile {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    padding-left: 0.5rem;
+    border-top: 1px solid #333;
+    background-color: #000000;
+}
+.sidebar-profile-avatar.MuiAvatar-root {    /* styles the user profile icon at the bottom footer */
+    width: 32px;
+    height: 32px;
+    background-color: #3487bc;
+    font-size: 0.9rem;
+    font-weight: 550;
 }

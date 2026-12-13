@@ -14,15 +14,16 @@ import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 
 function Signup() {
+    const {setErrorMessage, setCurrUser, setSuccessMessage, setNewChat, setPrompt, setPrevChats, setReply, setCurrThreadId} = useContext(MyContext);
     let [user, setUser] = useState({
         username: "",
         email: "",
         password: "",
     });
 
-    const {setErrorMessage, setCurrUser, setSuccessMessage, setNewChat, setPrompt, setPrevChats, setReply, setCurrThreadId} = useContext(MyContext);
     const navigate = useNavigate();
 
+    // handler to handle change in the input fields
     const handleInputChange = (event) => {
         let fieldName = event.target.name;
         let newValue = event.target.value;
@@ -33,6 +34,7 @@ function Signup() {
         }));
     };
 
+    // sends signup request to backend route /api/signup when the form is submitted
     const handleSubmit = async (event) => {
         event.preventDefault();
 
@@ -46,24 +48,22 @@ function Signup() {
         };
 
         try {
-            const jsonResponse = await fetch("http://localhost:8080/api/signup", options);
+            const jsonResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/signup`, options);
             const response = await jsonResponse.json();
 
-            if (!jsonResponse.ok) {
-                throw new Error(response.error || "Something went wrong");
+            if (!jsonResponse.ok) { // error handling or response
+                throw new Error(response.error || "Something went wrong. Please try again.");
             }
             
-            console.log(response.user);
-
-            setUser({
+            setUser({   // clears the input fields after the user has signed in successfully
                 username: "",
                 email: "",
                 password: "",
             });
 
-            navigate("/");
+            navigate("/");  // redirects to home page after successfull signup
             setCurrUser(response.user);
-            setSuccessMessage("Welcome to SigmaGPT");
+            setSuccessMessage("Welcome to CogniAI!");
 
             // Reset Chat State
             setPrompt("");
@@ -79,80 +79,20 @@ function Signup() {
     }
 
     return (
-        // <div className="signup-container">
-
-        //     <ErrorBlock></ErrorBlock>
-
-        //     <div className="signup-form">
-        //         <h2>Sign Up</h2>
-        //         <form onSubmit={handleSubmit}>
-
-        //             <label htmlFor="username">Username</label>
-        //             <br />
-        //             <input 
-        //                 type="text" 
-        //                 name="username" 
-        //                 id="username" 
-        //                 placeholder="Username" 
-        //                 value={user.username}
-        //                 onChange={handleInputChange}
-        //                 required/>
-        //             <br /><br /><br />
-                    
-        //             <label htmlFor="email">Email</label>
-        //             <br />
-        //             <input 
-        //                 type="email" 
-        //                 name="email" 
-        //                 id="email" 
-        //                 placeholder="Email" 
-        //                 value={user.email}
-        //                 onChange={handleInputChange}
-        //                 required/>
-        //             <br /><br /><br />
-                    
-        //             <label htmlFor="password">Password</label>
-        //             <br />
-        //             <input 
-        //                 type="password" 
-        //                 name="password" 
-        //                 id="password" 
-        //                 placeholder="Password" 
-        //                 value={user.password}
-        //                 onChange={handleInputChange}
-        //                 required/>
-        //             <br /><br /><br />
-                    
-        //             <button type="submit">Sign Up</button>
-        //         </form>
-        //     </div>
-        // </div>
-
-        <Box sx={{ width: "100%", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-            <Navbar></Navbar>
-            <Box sx={{ 
-                width: "100%", 
-                minWidth: 0, 
-                flexGrow: 1, 
-                display: "flex", 
-                flexDirection: "column", 
-                justifyContent: "center", 
-                alignItems: "center", 
-                boxSizing: "border-box",
-                p : 2
-                }}>
-
-                <Box sx={{mb : 3}}>
-                    <Alerts></Alerts>
+        <Box className="auth-page">
+            <Navbar />
+            <Box className="auth-content">
+                <Box className="auth-alerts">
+                    <Alerts />
                 </Box>
 
-                <Card sx={{width: "100%", maxWidth: 500, boxSizing : "border-box", p : 2}}>
-                    
-                    <CardContent>
-                        <Typography variant="h5" sx={{mb : 3}}>Create Account</Typography>
+                <Card className="auth-card">
+                    <CardContent className="auth-card-content">
+                        <Typography className="auth-title" variant="h5" component="h1">Create Account</Typography>
                         
-                        <Stack component="form" spacing={4} onSubmit={handleSubmit}>
+                        <Stack className="auth-form" component="form" spacing={3} onSubmit={handleSubmit}>
                             <TextField
+                                className="auth-input"
                                 required
                                 id="outlined-required"
                                 label="Username"
@@ -163,6 +103,7 @@ function Signup() {
                                 fullWidth
                             />
                             <TextField
+                                className="auth-input"
                                 required
                                 id="outlined-required"
                                 label="Email"
@@ -173,6 +114,7 @@ function Signup() {
                                 fullWidth
                             />
                             <TextField
+                                className="auth-input"
                                 required
                                 id="outlined-required"
                                 label="Password"
@@ -183,11 +125,10 @@ function Signup() {
                                 fullWidth
                             />
 
-                            <Button type="submit" color="success" variant="contained" >Sign Up</Button>
+                            <Button className="auth-submit" type="submit" color="success" variant="contained">Sign Up</Button>
                         </Stack>
 
                     </CardContent>
-
                 </Card>
                 
             </Box>

@@ -14,14 +14,15 @@ import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 
 function Login() {
+    const { setErrorMessage, setCurrUser, setSuccessMessage, setNewChat, setPrompt, setReply, setPrevChats, setCurrThreadId } = useContext(MyContext);
     let [user, setUser] = useState({
         username: "",
         password: "",
     });
 
-    const { setErrorMessage, setCurrUser, setSuccessMessage, setNewChat, setPrompt, setReply, setPrevChats, setCurrThreadId } = useContext(MyContext);
     const navigate = useNavigate();
 
+    // handler to handle change in the input fields
     const handleInputChange = (event) => {
         let fieldName = event.target.name;
         let newValue = event.target.value;
@@ -32,6 +33,7 @@ function Login() {
         }));
     };
 
+    // sends login request to backend route /api/login when the form is submitted
     const handleSubmit = async (event) => {
         event.preventDefault();
 
@@ -44,23 +46,21 @@ function Login() {
             credentials: "include"
         };
         try {
-            const jsonResponse = await fetch("http://localhost:8080/api/login", options);
+            const jsonResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/login`, options);
             const response = await jsonResponse.json();
             
             if (!jsonResponse.ok) {
-                throw new Error(response.error || "Something went wrong");
+                throw new Error(response.error || "Something went wrong. Please try again.");
             }
 
-            console.log(response.user);
-
-            setUser({
+            setUser({   // clears the input field when the user has logged in successfully
                 username: "",
                 password: "",
             });
 
-            navigate("/");
+            navigate("/");  // redirects to user to home page after successfull login
             setCurrUser(response.user);
-            setSuccessMessage("Welcome Again to SigmaGPT");
+            setSuccessMessage("Welcome back to CogniAI!");
 
             // Reset Chat State
             setPrompt("");
@@ -76,69 +76,20 @@ function Login() {
     }
 
     return (
-        // <div className="signup-container">
-        //     <Navbar></Navbar>
-
-        //     <ErrorBlock></ErrorBlock>
-
-        //     <div className="signup-form">
-        //         <h2>Login</h2>
-        //         <form onSubmit={handleSubmit}>
-
-        //             <label htmlFor="username">Username</label>
-        //             <br />
-        //             <input 
-        //                 type="text" 
-        //                 name="username" 
-        //                 id="username" 
-        //                 placeholder="Username" 
-        //                 value={user.username}
-        //                 onChange={handleInputChange}
-        //                 required/>
-        //             <br /><br /><br />
-                    
-        //             <label htmlFor="password">Password</label>
-        //             <br />
-        //             <input 
-        //                 type="password" 
-        //                 name="password" 
-        //                 id="password" 
-        //                 placeholder="Password" 
-        //                 value={user.password}
-        //                 onChange={handleInputChange}
-        //                 required/>
-        //             <br /><br /><br />
-                    
-        //             <button type="submit">Login</button>
-        //         </form>
-        //     </div>
-        // </div>
-
-        <Box sx={{ width: "100%", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-            <Navbar></Navbar>
-            <Box sx={{ 
-                width: "100%", 
-                minWidth: 0, 
-                flexGrow: 1, 
-                display: "flex", 
-                flexDirection: "column", 
-                justifyContent: "center", 
-                alignItems: "center", 
-                boxSizing: "border-box",
-                p : 2
-                }}>
-
-                <Box sx={{mb : 3}}>
-                    <Alerts></Alerts>
+        <Box className="auth-page">
+            <Navbar />
+            <Box className="auth-content">
+                <Box className="auth-alerts">
+                    <Alerts />
                 </Box>
 
-                <Card sx={{width: "100%", maxWidth: 500, boxSizing : "border-box", p : 2}}>
-                    
-                    <CardContent>
-                        <Typography variant="h5" sx={{mb : 3}}>Login</Typography>
+                <Card className="auth-card">
+                    <CardContent className="auth-card-content">
+                        <Typography className="auth-title" variant="h5" component="h1">Login</Typography>
                         
-                        <Stack component="form" spacing={4} onSubmit={handleSubmit}>
+                        <Stack className="auth-form" component="form" spacing={3} onSubmit={handleSubmit}>
                             <TextField
+                                className="auth-input"
                                 required
                                 id="outlined-required"
                                 label="Username"
@@ -149,6 +100,7 @@ function Login() {
                                 fullWidth
                             />
                             <TextField
+                                className="auth-input"
                                 required
                                 id="outlined-required"
                                 label="Password"
@@ -159,11 +111,10 @@ function Login() {
                                 fullWidth
                             />
 
-                            <Button type="submit" color="success" variant="contained" >Login</Button>
+                            <Button className="auth-submit" type="submit" color="success" variant="contained">Login</Button>
                         </Stack>
 
                     </CardContent>
-
                 </Card>
                 
             </Box>

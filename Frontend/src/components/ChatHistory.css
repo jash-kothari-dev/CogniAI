@@ -1,40 +1,94 @@
-.history {
-    margin: 5px;
-    padding: 5px;
+/* Makes the chat list fill the available sidebar space and scroll only when needed */
+.chat-history-list.MuiList-root {
+    width: 100%;
     height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #171717 transparent;
 }
 
-.history li {
-    list-style-type: none;
-    cursor: pointer;
-    padding: 7px 5px;
-    font-size: 0.9rem;
-    border: solid 5px transparent;
-    border-radius: 10px;
+/* Styles the small scrollbar used when there are many saved chats */
+.chat-history-list::-webkit-scrollbar {
+    width: 5px;
+}
+.chat-history-list::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    background-color: #171717;
+}
+.chat-history-list::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+/* Keeps a small gap between each saved chat and allows the delete button to sit over it */
+.chat-history-item.MuiListItem-root {
     position: relative;
+    margin-bottom: 0.25rem;
 }
 
-.history li:hover {
-    background-color: rgba(180, 180, 180, 0.05);
+/* Gives each chat a clear click area with hover and selected states */
+.chat-history-item-button.MuiListItemButton-root {
+    min-height: 2.5rem;
+    padding: 0.2rem;
+    border-radius: 0.75rem;
+    color: #ffffff;
+    transition: background-color 0.2s ease, padding 0.2s ease;
+}
+.chat-history-item-button.MuiListItemButton-root:hover,
+.chat-history-item-button.MuiListItemButton-root:focus-visible {
+    background-color: #1a1a1a;
+}
+.chat-history-item-button.MuiListItemButton-root.Mui-selected {
+    background-color: #222222;
+    color: #ffffff;
+}
+.chat-history-item-button.MuiListItemButton-root.Mui-selected:hover {
+    background-color: #1a1a1a;
 }
 
-.highlighted {
-    background-color: rgba(100, 100, 100, 0.2);
-    border-radius: 10px;
+/* Keeps long chat titles on one line and shows dots when the text does not fit */
+.chat-history-item-title .MuiTypography-root {
+    font-size: 0.9rem;
 }
 
-.fa-trash {
-    opacity: 0;
+/* Positions the delete button at the right side of each chat item */
+.chat-history-delete-button.MuiIconButton-root {
     position: absolute;
-    right: 0;
+    top: 50%;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    transform: translateY(-50%);
+    color: #ffffff;
+    transition: color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
-
-.history li:hover .fa-trash {
-    opacity: 1;
-    color: #fff;
-}
-
-.fa-trash:hover {
+.chat-history-delete-button.MuiIconButton-root:hover {
+    background-color: #1a1a1a;
     color: #f87171 !important;
+}
+
+/* On devices with a mouse, the delete button appears when its chat item is hovered or focused */
+@media (hover: hover) and (pointer: fine) {
+    .chat-history-delete-button.MuiIconButton-root {
+        visibility: hidden;
+        opacity: 0;
+    }
+    .chat-history-item:hover .chat-history-delete-button.MuiIconButton-root,
+    .chat-history-item:focus-within .chat-history-delete-button.MuiIconButton-root {
+        visibility: visible;
+        opacity: 1;
+    }
+    .chat-history-item:hover .chat-history-item-button.MuiListItemButton-root,
+    .chat-history-item:focus-within .chat-history-item-button.MuiListItemButton-root {
+        padding-right: 2.5rem;
+    }
+}
+
+/* Keeps the delete control visible on touch screens because hover is not available there */
+@media (hover: none), (pointer: coarse) {
+    .chat-history-item-button.MuiListItemButton-root {
+        padding-right: 2.5rem;
+    }
 }

@@ -1,6 +1,10 @@
 {
+  "engines": {
+    "node": "22.12.0"
+  },
   "type": "module",
   "dependencies": {
+    "connect-mongo": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",

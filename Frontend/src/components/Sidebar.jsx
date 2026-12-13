@@ -1,10 +1,11 @@
 import "./Sidebar.css";
 import { MyContext } from "../context/MyContext.jsx";
 import ChatHistory from "./ChatHistory.jsx";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { v4 as uuidv4 } from 'uuid';
-import chatGptLogo from "../assets/ChatGPT-logo.png";
+import CogniAILogo from "../assets/CogniAI-logo.png";
 import Drawer from "@mui/material/Drawer";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
@@ -15,10 +16,10 @@ import Avatar from "@mui/material/Avatar";
 import PersonIcon from '@mui/icons-material/Person';
 import Typography from "@mui/material/Typography";
 
-function Sidebar() {
+function Sidebar({ isOpen, onToggle, onClose }) {
     const {setNewChat, setPrompt, setReply, setCurrThreadId, setPrevChats, currUser} = useContext(MyContext);
-    const [isOpen, setIsOpen] = useState(false);
 
+    // resets everything and creates a new-chat when the new chat button is clicked
     const createNewChat = () => {
         setNewChat(true);
         setPrompt("");
@@ -27,124 +28,57 @@ function Sidebar() {
         setPrevChats([]);
     }
 
-    const drawerWidth = isOpen ? 270 : 60;
-
+    // Checks whether the screen is small enough to use the temporary mobile drawer.
+    const isMobile = useMediaQuery("(max-width:600px)");
+    
     return (
-        // <section className={`sidebar ${isOpen ? "sidebar--open" : "sidebar--closed"}`}>
-        //     <div className="sidebar-header">
-        //         {isOpen && <img src="src/assets/ChatGPT-logo.png" alt="ChatGPT" className="logo"/>}
-        //         <button
-        //             type="button"
-        //             className="sidebar-toggle"
-        //             onClick={() => setIsOpen((open) => !open)}
-        //             aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
-        //             title={isOpen ? "Close sidebar" : "Open sidebar"}
-        //         >
-        //             <i className="fa-solid fa-table-columns"></i>
-        //         </button>
-        //     </div>
-
-        //     {/* New Chat Button */}
-        //     <button
-        //         type="button"
-        //         className="new-chat-button"
-        //         onClick={createNewChat}
-        //         aria-label="New chat"
-        //         title="New chat"
-        //     >
-        //         <span><i className="fa-regular fa-pen-to-square"></i></span>
-        //         {isOpen && "New Chat"}
-        //     </button>
-
-        //     {isOpen && <ChatHistory createNewChat={createNewChat} />}
-
-        //     {/* Sign */}
-        //     <div className="sign">
-        //         {currUser ? (
-        //             <span>{currUser.username[0]}</span>
-        //         ) : (
-        //             <span><i className="fa-solid fa-user"></i></span>
-        //         )}
-        //         {isOpen && (currUser && currUser.username || "Guest User")}
-        //     </div>
-        // </section>
-
-        <Drawer variant="permanent" 
-        sx={{
-            width: drawerWidth, 
-            flexShrink : 0,
-            backgroundColor : "#000000",
-            "& .MuiDrawer-paper" : {
-                width : drawerWidth,
-                height : "100vh",
-                boxSizing : "border-box",
-                position : "relative",
-                backgroundColor : "#000000",
-                color : "#fff",
-                borderRight : "1px solid #333",
-                overflow : "hidden",
-                // display : "flex",
-                // flexDirection : "column",
-                transition : "width 0.3s ease"
-            }
-        }}>
-            <Box sx={{display : "flex", flexDirection : "column", flex: 1, height : "100%", py : 1.5, px : 1}}>
+        // Shows over the page on mobile, but stays beside the chat area on larger screens.
+        <Drawer className={`sidebar-drawer ${isMobile ? "sidebar-drawer--mobile" : ""} ${isOpen ? "sidebar-drawer--open" : "sidebar-drawer--collapsed"}`} 
+                variant={isMobile ? "temporary" : "permanent"} 
+                open={isMobile ? isOpen : true} onClose={onClose} >
+            <Box className="sidebar-drawer-content">
 
                 {/* Sidebar Header */}
-                <Box sx={{display : "flex", alignItems : "center", justifyContent : isOpen ? "space-between" : "center", mb : 1}}>
+                <Box className={`sidebar-drawer-header ${isOpen ? "sidebar-drawer-header--open" : ""}`}>
                     {isOpen && (
-                        <Box component="img" src={chatGptLogo} alt="ChatGPT" sx={{width : 25, height : 25, objectFit : "contain"}}></Box>
+                        <Box className="sidebar-drawer-logo" component="img" src={CogniAILogo} alt="CogniAI" />
                     )}
 
-                    <IconButton onClick={() => setIsOpen(prev => !prev)} sx={{color : "whitesmoke"}}>
+                    {/* Closes the mobile drawer, while keeping the desktop collapse toggle. */}
+                    <IconButton className="sidebar-drawer-toggle" onClick={isMobile ? onClose : onToggle}>
                         {isOpen ? <MenuOpenIcon/> : <MenuIcon/>}
                     </IconButton>
                 </Box>
                 
                 {/* New Chat Button */}
-                <Button fullWidth variant="outlined" onClick={createNewChat} startIcon={<EditNoteIcon />} 
-                sx={{
-                    justifyContent : isOpen ? "flex-start" : "center",
-                    minWidth : 0,
-                    px : isOpen ? 1.5 : 0,
-                    py : 1.2,
-                    borderRadius : 2,
-                    textTransform : "none",
-                    "& .MuiButton-startIcon" : {
-                        mr : isOpen ? 1 : 0,
-                        ml : 0
-                    }
-                }}>
+                <Button
+                    className={`sidebar-new-chat ${isOpen ? "sidebar-new-chat--open" : ""}`}
+                    fullWidth
+                    variant="outlined"
+                    onClick={createNewChat}
+                    startIcon={<EditNoteIcon />}
+                >
                     {isOpen ? "New Chat" : ""}
                 </Button>
                 
                 {/* Chat History */}
                 {isOpen && (
-                    <Box sx={{mt : 2, flex : "1 1 0", minHeight : 0, overflow : "hidden", mb : 2}}>
+                    <Box className="sidebar-chat-history">
                         <ChatHistory createNewChat={createNewChat}></ChatHistory>
                     </Box>
                 )}
 
                 {/* User Profile at bottom */}
-                <Box sx={{ 
-                    display : "flex", 
-                    alignItems : "center",
-                    gap : 1.1, 
-                    flexShrink : 0,
-                    mt : "auto",
-                    pt : 1,
-                    pl : 1,
-                    borderTop: "1px solid #333",
-                    backgroundColor : "#000000",
-                    position : "relative",
-                    zIndex : 2}}>
+                <Box className="sidebar-profile">
                     
-                    <Avatar sx={{width : 32, height : 32, fontSize : "0.9rem", fontWeight : 550, backgroundColor : "#3487bc", }}>
+                    <Avatar className="sidebar-profile-avatar">
                         {currUser ? currUser.username[0].toUpperCase() : <PersonIcon/>}
                     </Avatar>
 
                     {isOpen && (
-                        <Typography variant="body2" noWrap >{currUser ? currUser.username : "Guest User"}</Typography>
+                        <Typography className="sidebar-profile-name" variant="body2" noWrap>
+                            {currUser ? currUser.username : "Guest User"}
+                        </Typography>
                     )}
                 </Box>
 

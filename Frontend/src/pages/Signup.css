@@ -1,28 +1,119 @@
-.signup-container {
-    height: 100vh;
-    width: 100vw;
+/* Makes the Signup and Login pages fill the screen below the browser edges */
+.auth-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    justify-content: space-around;
-    align-items: center;
 }
 
-.signup-form {
-    width: 30%;
-    border: 2px solid white;
-    border-radius: 25px;
-    padding: 30px 60px 30px 40px;
+/* Centers the form area and keeps comfortable space around it on every screen size */
+.auth-content {
+    width: 100%;
+    min-width: 0;
+    flex-grow: 1;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1.25rem;
+    box-sizing: border-box;
+    padding: clamp(1.5rem, 4vw, 3.5rem) 1rem;
 }
 
-.signup-form button {
-    cursor: pointer;
-    padding: 10px 16px;
-    background-color: transparent;
-    border: solid 0.5px rgba(255, 255, 255, 0.5);
-    border-radius: 10px;
-    font-size: 0.95rem;
+/* Keeps alert messages centered above the form and hides this empty space when there is no alert */
+.auth-alerts {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+.auth-alerts:not(:has(.MuiAlert-root)) {
+    display: none;
 }
 
-.signup-form button:hover {
-    background-color: rgba(180, 180, 180, 0.05);
+/* Styles the main form card with a dark background, rounded corners, border and shadow */
+.auth-card.MuiPaper-root {
+    width: min(100%, 31.25rem);
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1.25rem;
+    background: linear-gradient(145deg, #242424 0%, #181818 100%);
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35);
+}
+
+/* Adds responsive space inside the form card */
+.auth-card .MuiCardContent-root,
+.auth-card .MuiCardContent-root:last-child {
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+/* Styles the form heading and separates it from the input fields */
+.auth-title.MuiTypography-root {
+    margin-bottom: 2rem;
+    color: #ffffff;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+/* Keeps the form fields as wide as the card */
+.auth-form {
+    width: 100%;
+}
+
+/* Sets the label, input field, hover and focus colours for the dark form design */
+.auth-form .MuiInputLabel-root {
+    color: rgba(255, 255, 255, 0.7);
+}
+.auth-form .MuiInputLabel-root.Mui-focused {
+    color: #81c784;
+}
+.auth-form .MuiOutlinedInput-root {
+    border-radius: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.03);
+    transition: background-color 0.2s ease;
+}
+.auth-form .MuiOutlinedInput-root:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+.auth-form .MuiOutlinedInput-notchedOutline {
+    border-color: rgba(255, 255, 255, 0.24);
+}
+.auth-form .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+.auth-form .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-color: #81c784;
+    border-width: 2px;
+}
+.auth-form .MuiInputBase-input {
+    color: #ffffff;
+}
+
+/* Gives the submit button a clear, easy-to-tap size and rounded shape */
+.auth-submit.MuiButton-root {
+    min-height: 2.875rem;
+    margin-top: 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: none;
+}
+
+/* Reduces spacing and card corner size on phones to keep the centered form comfortable */
+@media (max-width: 600px) {
+    .auth-content {
+        gap: 1rem;
+        padding: 1.25rem 1rem 2rem;
+    }
+    .auth-card.MuiPaper-root {
+        border-radius: 1rem;
+    }
+    .auth-card .MuiCardContent-root,
+    .auth-card .MuiCardContent-root:last-child {
+        padding: 1.5rem;
+    }
+    .auth-title.MuiTypography-root {
+        margin-bottom: 1.5rem;
+        font-size: 1.35rem;
+    }
 }

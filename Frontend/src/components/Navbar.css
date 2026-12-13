@@ -1,51 +1,53 @@
-.navbar {
-    width: 100%;
-    height: 8vh;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.navbar span {
-    margin: 1rem 2rem;
-}
-
-.nav-options {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    margin-right: 1rem;
-}
-
-/* .nav-options button {
+/* Keeps the SignUp, Login or Logout buttons in one row on larger screens */
+.navbar-desktop-actions {
     display: flex;
     align-items: center;
-    cursor: pointer;
-    margin: 0 8px 5px;
-    padding: 10px 6px;
-    background-color: transparent;
-    border: solid 0.5px rgba(255, 255, 255, 0.5);
-    border-radius: 10px;
+    gap: 0.25rem;
+}
+
+/* Hides the mobile account menu button until the screen is small */
+.navbar-mobile-menu.MuiIconButton-root {
+    display: none;
+    color: #ffffff;
+}
+
+/* Hides the mobile Sidebar toggle until the screen is small */
+.navbar-sidebar-toggle.MuiIconButton-root {
+    display: none;
+    margin-right: 0.25rem;
+    color: #ffffff;
+}
+
+/* Styles the dropdown that shows the account options on mobile screens */
+.navbar-menu-paper.MuiPaper-root {
+    min-width: 9rem;
+    margin-top: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.75rem;
+    background-color: #242424;
+    color: #ffffff;
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35);
+}
+
+/* Makes each mobile menu option easy to read and tap */
+.navbar-menu-paper .MuiMenuItem-root {
+    min-height: 2.75rem;
+    color: #ffffff;
     font-size: 0.95rem;
 }
-
-.nav-options button:hover {
-    background-color: rgba(180, 180, 180, 0.05);
-} */
-
-.threadName {
-    font-weight: 700;
+.navbar-menu-paper .MuiMenuItem-root:hover {
+    background-color: rgba(255, 255, 255, 0.08);
 }
 
-.userIcon span {
-    background-color: #339cff;
-    height: 30px;
-    width: 30px;
-    font-size: 0.85rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
+/* Replaces the desktop buttons with the two menu icons on phones */
+@media (max-width: 600px) {
+    .navbar-desktop-actions {
+        display: none;
+    }
+    .navbar-mobile-menu.MuiIconButton-root {
+        display: inline-flex;
+    }
+    .navbar-sidebar-toggle.MuiIconButton-root {
+        display: inline-flex;
+    }
 }

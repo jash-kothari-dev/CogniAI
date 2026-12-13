@@ -1,6 +1,7 @@
 import express from "express";
-import User from "../models/user.js";
+import User from "../models/User.js";
 import wrapAsync from "../utils/wrapAsync.js";
+import ExpressError from "../utils/ExpressError.js"
 import passport from "passport";
 
 const router = express.Router();
@@ -11,7 +12,7 @@ router.post("/signup",
         const {username, email, password} = req.body.user;
        
         if(!username.trim() || !email.trim() || !password.trim()) {
-            return next(new ExpressError(400, "Missing fields in request."));
+            return next(new ExpressError(400, "Please complete all required fields."));
         }
 
         const newUser = new User({email, username});
@@ -35,26 +36,13 @@ router.post("/signup",
 );
 
 // route handler for authenticating the user
-// router.post("/login", 
-//     passport.authenticate("local"),
-//     wrapAsync(async(req, res) => {
-//         return res.status(200).json(
-//             { user : {
-//                 username : req.user.username,
-//                 email : req.user.email,
-//                 _id : req.user._id
-//             }}
-//         );
-//     })
-// );
-
 router.post("/login", (req, res, next) => {
     passport.authenticate("local", (err, user, info) => {
         if(err) {
             return next(err);
         }
         if(!user) {
-            return res.status(401).json({ error : "Invalid username or password" });
+            return res.status(401).json({ error : "Invalid username or password." });
         }
 
         req.login(user, (loginErr) => {
@@ -80,7 +68,7 @@ router.post("/logout",
                 return next(err);
             }
         });
-        return res.status(200).json({success: "You Logged out successfully"});
+        return res.status(200).json({success: "You have been logged out successfully."});
     }
 );
 

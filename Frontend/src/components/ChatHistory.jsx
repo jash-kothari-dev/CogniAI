@@ -9,8 +9,9 @@ import IconButton from "@mui/material/IconButton";
 import DeleteIcon from '@mui/icons-material/Delete';
 
 function ChatHistory({ createNewChat }) {
-    const {allThreads, setAllThreads, currThreadId, setNewChat, setReply, setCurrThreadId, setPrevChats, setErrorMessage, currUser} = useContext(MyContext);
+    const {allThreads, setAllThreads, currThreadId, setNewChat, setReply, setCurrThreadId, setPrevChats, setErrorMessage, currUser, setSuccessMessage} = useContext(MyContext);
 
+    // fetches all threads of the user by sending a GET req on backend route /api/threads
     const getAllThreads = async() => {
         if(!currUser) {
             setAllThreads([]);
@@ -18,16 +19,17 @@ function ChatHistory({ createNewChat }) {
         }
 
         try {
-            const jsonResponse = await fetch("http://localhost:8080/api/threads", {
+            const jsonResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/threads`, {
                 method: "GET",
                 credentials: "include"
             });
             const response = await jsonResponse.json();
 
             if (!jsonResponse.ok) {
-                throw new Error(response.error || "Something went wrong");
+                throw new Error(response.error || "Something went wrong. Please try again.");
             }
-
+            
+            // all the threads of the user, only the title and threadId of each thread
             const filteredData = response?.map((thread) => ({threadId: thread.threadId, title: thread.title}));
             setAllThreads(filteredData);
         } catch(err) {
@@ -36,25 +38,26 @@ function ChatHistory({ createNewChat }) {
         }
     }
 
+    // Calls getAllThreads for execution whenever the current working thread changes or when any of the login, signup, logout activity happens
     useEffect(() => {
         getAllThreads();
     }, [currThreadId, currUser]);
 
+    // Changes the curr working thread and fetches all its messages by sending GET req on /api/threads/:threadId, whenever any of the past thread is selected
     const changeThread = async (newThreadId) => {
         setCurrThreadId(newThreadId);
 
         try {
-            const jsonResponse = await fetch(`http://localhost:8080/api/threads/${newThreadId}`, {
+            const jsonResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/threads/${newThreadId}`, {
                 method: "GET",
                 credentials: "include"
             });
             const response = await jsonResponse.json();
 
             if (!jsonResponse.ok) {
-                throw new Error(response.error || "Something went wrong");
+                throw new Error(response.error || "Something went wrong. Please try again.");
             }
 
-            console.log(response);
             setPrevChats(response);
             setNewChat(false);
             setReply(null);
@@ -64,23 +67,24 @@ function ChatHistory({ createNewChat }) {
         }
     }
 
+    // deletes a thread whenever the delete button of the thread is clicked by sending a DELETE request to /api/threads/:threadId
     const deleteThread = async (threadId) => {
         try {
-            const jsonResponse = await fetch(`http://localhost:8080/api/threads/${threadId}`, {
+            const jsonResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/threads/${threadId}`, {
                 method : "DELETE",
                 credentials: "include"
             });
             const response = await jsonResponse.json();
 
             if (!jsonResponse.ok) {
-                throw new Error(response.error || "Something went wrong");
+                throw new Error(response.error || "Something went wrong. Please try again.");
             }
 
             setAllThreads(prev => prev.filter((thread) => thread.threadId !== threadId));
-
             if(threadId === currThreadId) {
                 createNewChat();
             }
+            setSuccessMessage(response.success);
         } catch(err) {
             console.dir(err.message);
             setErrorMessage(err.message);
@@ -88,104 +92,25 @@ function ChatHistory({ createNewChat }) {
     }
 
     return (
-        // <ul className="history">
-        //     {
-        //         allThreads?.map((thread, idx) => (
-        //             <li key={idx}
-        //                 onClick={() => changeThread(thread.threadId)}
-        //                 className={thread.threadId === currThreadId ? "highlighted" : " "}
-        //             >
-        //                 {thread.title}
-        //                 <i className="fa-solid fa-trash"
-        //                     onClick={(e) => {
-        //                         e.stopPropagation(); // to stop event bubbling
-        //                         deleteThread(thread.threadId);
-        //                     }}
-        //                 ></i>
-        //             </li>
-        //         ))
-        //     }
-        // </ul>
-
-        <List sx={{
-            width : "100%",
-            height : "100%",
-            minHeight : 0,
-            overflowX : "hidden",
-            overflowY : "auto",
-            p : 0,
-            "&::-webkit-scrollbar": {
-                width: "5px"
-            },
-            "&::-webkit-scrollbar-thumb": {
-                backgroundColor: "#171717",
-                borderRadius: "5px"
-            },
-            "&::-webkit-scrollbar-track": {
-                backgroundColor: "transparent"
-            }
-        }}>
+        <List className="chat-history-list">
             { allThreads?.map((thread) => (
-                    <ListItem key={thread.threadId} disablePadding 
-                        sx={{
-                            mb : 0.5,
-                            // Show delete icon on hover
-                            "&:hover .delete-chat": {
-                                opacity : 1,
-                                visibility : "visible"
-                            },
-                            // Make room for delete icon on hover
-                            "&:hover .MuiListItemButton-root" : {
-                                pr : 5
-                            }
+                <ListItem className="chat-history-item" key={thread.threadId} disablePadding>
+                        
+                    <ListItemButton className="chat-history-item-button" selected={thread.threadId === currThreadId} onClick={() => changeThread(thread.threadId)} >
+                        <ListItemText className="chat-history-item-title" primary={thread.title} slotProps={{primary : {noWrap : true}}} />
+                    </ListItemButton>
 
+                    <IconButton className="chat-history-delete-button" size="small"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            deleteThread(thread.threadId);
                         }}
                     >
-                        <ListItemButton selected={thread.threadId === currThreadId} onClick={() => changeThread(thread.threadId)}
-                            sx={{
-                                borderRadius : 1.5,
-                                py : 0.5,
-                                px : 1,
-                                color : "#ffffff",
-                                "&:hover" : {
-                                    backgroundColor : "#1a1a1a"
-                                },
-                                "&.Mui-selected" : {
-                                    backgroundColor : "#222222",
-                                    color : "#fff"
-                                },
-                                "&.Mui-selected:hover" : {
-                                    backgroundColor : "#1a1a1a"
-                                }
-                            }}>
-                            <ListItemText primary={thread.title} slotProps={{primary : {sx : {fontSize : "0.9rem"}, noWrap : true}}}></ListItemText>
-                        </ListItemButton>
-
-                        <IconButton className="delete-chat" size="small"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                deleteThread(thread.threadId);
-                            }}
-                            sx={{
-                                position: "absolute",
-                                right: 8,
-                                top: "50%",
-                                transform: "translateY(-50%)",
-                                color: "#fff",
-                                opacity: 0,
-                                visibility: "hidden",
-                                transition: "opacity 0.2s ease",
-                                "&:hover": {
-                                    color: "#f87171",
-                                    // backgroundColor: "rgba(248,113,113,0.1)"
-                                    backgroundColor : "#1a1a1a"
-                                }
-                            }}>
-                            <DeleteIcon fontSize="small" />
-                        </IconButton>
-                    </ListItem>
-                ))
-            }
+                        <DeleteIcon fontSize="small" />
+                    </IconButton>
+                
+                </ListItem>
+            ))}
         </List>
     )
 }

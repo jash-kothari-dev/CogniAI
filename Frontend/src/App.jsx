@@ -19,6 +19,15 @@ function App() {
   const [successMessage, setSuccessMessage] = useState("");
   const [currUser, setCurrUser] = useState(null);
 
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);  // Shares the mobile Sidebar open state between the Navbar toggle and the Sidebar drawer
+  const toggleSidebar = () => {
+    setIsSidebarOpen((isOpen) => !isOpen);
+  };
+  const closeSidebar = () => {
+    setIsSidebarOpen(false);
+  };
+
+  // Makes shared chat, alert and user details available to all child components
   const providerValues = {
     prompt, setPrompt,
     reply, setReply,
@@ -31,16 +40,17 @@ function App() {
     currUser, setCurrUser,
   };
 
+  // Checks whether a user is already signed in when the app renders
   useEffect(() => {
     const getCurrentUser = async() => {
       try {
-        let jsonResponse = await fetch("http://localhost:8080/api/users/me", {
+        let jsonResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/users/me`, {
           credentials: "include"
         });
         let response = await jsonResponse.json();
 
         if (!jsonResponse.ok) {
-          throw new Error(response.error || "Something went wrong");
+          throw new Error(response.error || "Something went wrong. Please try again.");
         }
 
         setCurrUser(response.user);
@@ -58,10 +68,11 @@ function App() {
       <div className='app'>
         <MyContext value={providerValues}>
           <Routes>
+            {/* Keeps the Sidebar and ChatWindow connected through the shared Sidebar state */}
             <Route path="/" element={
               <>
-                <Sidebar/>
-                <ChatWindow />
+                <Sidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} onClose={closeSidebar} />
+                <ChatWindow onToggleSidebar={toggleSidebar} />
               </>
             } />
             <Route path="/signup" element={<Signup />} />

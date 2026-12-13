@@ -23,7 +23,7 @@ const getOpenrouterAIAPIResponse = async (message) => {
         console.log(`Reason: ${reasoning}`);
         return reply;
     } catch(err) {
-        throw new ExpressError(502, "AI provider encountered an internal error");
+        throw new ExpressError(502, "The AI service is unavailable right now. Please try again shortly.");
     }
 };
 

@@ -7,16 +7,6 @@ import { isLoggedIn, isUser } from "../middleware.js";
 
 const router = express.Router();
 
-// a route only used for testing purpose
-// router.post("/test", wrapAsync(async (req, res, next) => {
-//     const newThread = new Thread({
-//         threadId : "123b",
-//         title : "Thread Testing 1",
-//     });
-//     const response = await newThread.save();
-//     res.send(response);
-// }));
-
 // GET all threads
 router.get("/threads", 
     isLoggedIn, 
@@ -39,7 +29,7 @@ router.get("/threads/:threadId",
         const thread = await Thread.findOne({threadId});
         
         if(!thread) {
-            return next(new ExpressError(404, "Thread not found"));
+            return next(new ExpressError(404, "This chat could not be found."));
         }
 
         return res.status(200).json(thread.messages);
@@ -55,10 +45,10 @@ router.delete("/threads/:threadId",
         const deletedThread = await Thread.findOneAndDelete({threadId});
     
         if(!deletedThread) {
-            return next(new ExpressError(404, "Thread not found"));
+            return next(new ExpressError(404, "This chat could not be found."));
         }
     
-        return res.status(200).json({success: "Thread deleted successfully"});
+        return res.status(200).json({success: "Chat deleted successfully."});
     })
 );
 
@@ -68,10 +58,10 @@ router.post("/threads",
         const {threadId, message} = req.body;
         
         if(!threadId || !message) {
-            return next(new ExpressError(400, "Missing fields in request."));
+            return next(new ExpressError(400, "Unable to send your message. Please try again."));
         }
         if(!threadId.trim() || !message.trim()) {
-            return next(new ExpressError(400, "Missing fields in request."));
+            return next(new ExpressError(400, "Unable to send your message. Please try again."));
         }
 
         let thread = await Thread.findOne({threadId});   
@@ -85,7 +75,7 @@ router.post("/threads",
             });
         } else {
             if(!thread.user.equals(req.user._id)) {
-                return res.status(403).json({error : "You are not authorized to access this"});
+                return res.status(403).json({error : "You do not have permission to access this chat."});
             }
             
             thread.messages.push({role : "user", content : message});
